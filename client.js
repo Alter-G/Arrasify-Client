@@ -57,19 +57,26 @@ const priority = [ // Priority for roles
     "top_10",
     "youtuber",
     "supporter",
+    "polychrome",
+    "polytrans",
+    "trans",
     "expie",
     "femboy",
     "couple",
     "mysterious",
-    "polychrome",
+    "frail",
     "est_2027",
     "est_2026",
     "est_2025",
     "est_2024",
     "est_2023",
     "og",
+    "like",
+    "dislike",
+    "stoopid",
     "deltarune",
-    "enthusiast"
+    "enthusiast",
+    "consolation"
 ];
 
 const priorityMap = new Map(priority.map((name, index) => [name, index]));
@@ -207,6 +214,7 @@ const emotes = { // Emote - SRC
         "wave": "emotes/wave.gif",
         "jevil": "emotes/jevil.gif",
         "gaster": "emotes/gaster.gif",
+        "darkfountain": "emotes/darkfountain.gif",
     },
     eRetro: {
         "bongisalt": "emotes/bongisalt.png",
@@ -292,7 +300,10 @@ const emotes = { // Emote - SRC
         "recursion": "emotes/recursion.png",
         "heyapple": "emotes/heyapple.gif",
         "expiebomb": "emotes/expiebomb.png",
-        "inglis": "emotes/inglis.png"
+        "expiethrow": "emotes/expiethrow.gif",
+        "inglis": "emotes/inglis.png",
+        "dogdance": "emotes/dogdance.gif",
+        "rick": "emotes/rick.gif"
     }
 };
 
@@ -547,7 +558,7 @@ const createToast = (text) => {
 };
 
 const scrollChatHistory = () => {
-    elements.barMessage.focus();
+    // elements.barMessage.focus();
     elements.chatHistory.scrollTop = elements.chatHistory.scrollHeight;
 };
 
@@ -617,6 +628,19 @@ const messageCreateUserBio = (user, pfp, roles, bio) => {
                             displayRole.innerHTML = `<img class="profile-role-icon" src="${homeServer}/${basis.icon.src}"><a href="https://www.youtube.com/${vars.channel}" class="message-youtuber">${basis.name}</a>`;
                         };
                         break;
+                    } case "polytrans": {
+                        if (basis.icon.type === "solid") {
+                            displayRole.innerHTML = displayRole.innerHTML = `<p><span class="profile-role-blank" style="background-color: ${basis.icon.color};"></span></p>`;
+                            for (let i = 0; i < basis.name.length; i++) {
+                                const letter = basis.name[i];
+                                const l = document.createElement("b");
+                                l.innerText = letter;
+                                l.style.animation = `ease-in-out 1s animTrans infinite`;
+                                l.style.animationDelay = `-${(i % 16) * 1000 / 16}ms`;
+                                displayRole.children.item(0).appendChild(l);
+                            };
+                        };
+                        break;
                     } case "polychrome": {
                         if (basis.icon.type === "image") {
                             displayRole.innerHTML = displayRole.innerHTML = `<img class="profile-role-icon" src="${homeServer}/${basis.icon.src}"><p></p>`;
@@ -631,6 +655,10 @@ const messageCreateUserBio = (user, pfp, roles, bio) => {
                         };
                         break;
                     } case "femboy": {
+                        displayRole.innerHTML = `<p class="message-${basis.id}"><span class="profile-role-blank" style="background-color: ${basis.icon.color};"></span>${basis.name}</p>`;
+                        break;
+                    };
+                    case "trans": {
                         displayRole.innerHTML = `<p class="message-${basis.id}"><span class="profile-role-blank" style="background-color: ${basis.icon.color};"></span>${basis.name}</p>`;
                         break;
                     };
@@ -727,11 +755,24 @@ const messageCreateUserElement = (user, auth, pfp, roles, bio, verified, neo, ti
     };
 
     const userName = document.createElement("p");
-    if (!["shake", "hyperneo", "polychrome"].includes(neo)) {
+    if (!["shake", "hyperneo", "polychrome", "polytrans"].includes(neo)) {
         userName.innerText = `${dm ? "[Direct] " : ""}${user}`;
         userName.className = `user-name message-${neo}`;
     } else {
         switch (neo) {
+            case "polytrans": {
+                userName.className = `user-name`;
+                const content = `${dm ? "[Direct] " : ""}${user}`;
+                for (let i = 0; i < content.length; i++) {
+                    const letter = content[i];
+                    const s = document.createElement("b");
+                    s.style.animation = `ease-in-out 1s animTrans infinite`;
+                    s.style.animationDelay = `-${(i % 16) * 1000 / 16}ms`;
+                    s.innerText = letter;
+                    userName.appendChild(s);
+                };
+                break;
+            };
             case "polychrome": {
                 userName.className = `user-name`;
                 const content = `${dm ? "[Direct] " : ""}${user}`;
@@ -894,7 +935,7 @@ const messageCreateUserElement = (user, auth, pfp, roles, bio, verified, neo, ti
 const messageCreateTextElement = (message, color, auth) => {
     // Text
     const chatMessage = document.createElement("div");
-    if (!["shake", "hyperneo", "polychrome"].includes(color)) {
+    if (!["shake", "hyperneo", "polychrome", "polytrans"].includes(color)) {
         chatMessage.className = `chat-message message-${color}`;
     } else {
         chatMessage.clasName = `chat-message`;
@@ -976,7 +1017,10 @@ const messageCreateTextElement = (message, color, auth) => {
         if (auth > 3) pingable.push("admins");
         if (auth > 2) pingable.push("overseers");
         if (auth > 1) pingable.push("underseers");
-        if (auth > 0) pingable.push("helpers");
+        if (auth > 0) {
+            pingable.push("helpers");
+            pingable.push("guests");
+        };
         let regExPing = new RegExp(`(@${pingable.join("|@")})`, "g");
         // for (let i = 0; i < s.children.length; i++) {
         //     if (s.children[i].tagName === "P") {
@@ -1013,7 +1057,8 @@ const messageCreateTextElement = (message, color, auth) => {
         else if (auth > 3 && html.includes(`@admins`) && canPlayAudio && settings.allow_pings && info.auth === 5) { importantAudio.play(); }
         else if (auth > 2 && html.includes(`@overseers`) && canPlayAudio && settings.allow_pings && info.auth === 4) { importantAudio.play(); }
         else if (auth > 1 && html.includes(`@underseers`) && canPlayAudio && settings.allow_pings && info.auth === 3) { importantAudio.play(); }
-        else if (auth > 0 && html.includes(`@helpers`) && canPlayAudio && settings.allow_pings && info.auth === 2) { importantAudio.play(); };
+        else if (auth > 0 && html.includes(`@helpers`) && canPlayAudio && settings.allow_pings && info.auth === 2) { importantAudio.play(); }
+        else if (auth > 0 && html.includes(`@guests`) && canPlayAudio && settings.allow_pings && info.auth <= 0) { importantAudio.play(); };
         html = html.replace(regExPing, `<span class="message-ping">\$1</span>`);
         // Filters
         if (settings.filter_slurs) html = html.replace(slursRegex, (m) => "*".repeat(m.length));
@@ -1043,8 +1088,22 @@ const messageCreateTextElement = (message, color, auth) => {
         for (let i = 0; i < s.children.length; i++) {
             if (!["IMG", "I"].includes(s.children.item(i).tagName)) {
                 // s.children.item(i).innerText === "" && !["IMG", "I"].includes(s.children.item(i).children.item(x).tagName) ? s.removeChild(s.children.item(i)) : null;
-                if (["shake", "hyperneo", "polychrome"].includes(color)) {
+                if (["shake", "hyperneo", "polychrome", "polytrans"].includes(color)) {
                     switch (color) {
+                        case "polytrans": {
+                            const content = s.children.item(i).innerText;
+                            s.children.item(i).innerText = "";
+                            for (let x = 0; x < content.length; x++) {
+                                const letter = content[x];
+                                const l = document.createElement("b");
+                                l.style.animation = `ease-in-out 1s animTrans infinite`;
+                                l.style.animationDelay = `-${(x % 16) * (1000 / 16)}ms`;
+                                if (letter !== " ") l.style.marginInlineEnd = "0px";
+                                l.innerText = letter;
+                                s.children.item(i).appendChild(l);
+                            };
+                            break;
+                        };
                         case "polychrome": {
                             const content = s.children.item(i).innerText;
                             s.children.item(i).innerText = "";
@@ -1277,11 +1336,23 @@ const createUserInList = (id, aID, name, bio, pfp, roles, verified, neo, auth) =
         `;
     };
     const userName = document.createElement("p");
-    if (!["shake", "hyperneo", "polychrome"].includes(neo)) {
+    if (!["shake", "hyperneo", "polychrome", "polytrans"].includes(neo)) {
         userName.innerText = name;
         userName.className = `user-name message-${neo}`;
     } else {
         switch (neo) {
+            case "polytrans": {
+                userName.className = `user-name`;
+                for (let i = 0; i < name.length; i++) {
+                    const letter = name[i];
+                    const s = document.createElement("b");
+                    s.style.animation = `ease-in-out 1s animTrans infinite`;
+                    s.style.animationDelay = `-${(i % 16) * 1000 / 16}ms`;
+                    s.innerText = letter;
+                    userName.appendChild(s);
+                };
+                break;
+            };
             case "polychrome": {
                 userName.className = `user-name`;
                 for (let i = 0; i < name.length; i++) {
@@ -1517,7 +1588,7 @@ const showDataUsers = (order) => {
         dID.innerText = account.dID;
         // Name
         const name = document.createElement("td");
-        if ((info.auth > account.auth && info.auth > 3) || info.name === account.name || info.aID === account.creatorID) {
+        if ((info.auth > account.auth && info.auth > 3) || info.name === account.name || (info.aith > account.auth && info.aID === account.creatorID)) {
             const editName = document.createElement("input");
             editName.value = account.name;
             editName.placeholder = "Display name...";
@@ -1535,7 +1606,7 @@ const showDataUsers = (order) => {
         aID.innerText = account.aID;
         // Token
         const token = document.createElement("td");
-        if ((info.auth > account.auth && info.auth > 3) || info.name === account.name || info.aID === account.creatorID) {
+        if (account.token) {
             const editToken = document.createElement("input");
             editToken.value = account.token ?? "";
             editToken.maxLength = "100";
@@ -1602,7 +1673,7 @@ const showDataUsers = (order) => {
         // Operations
         const ops = document.createElement("td");
         ops.className = "data-operations";
-        if ((info.auth > account.auth && info.auth > 3) || info.name === account.name || info.aID === account.creatorID) {
+        if ((info.auth > account.auth && info.auth > 3) || info.name === account.name || (info.auth > account.auth && info.aID === account.creatorID)) {
             const opUpdate = document.createElement("button");
             opUpdate.innerText = "Update";
             opUpdate.onclick = (e) => {

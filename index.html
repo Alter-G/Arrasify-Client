@@ -12,7 +12,7 @@
 
 <body class="theme-seasonal-dark">
     <header>
-        <h1>Arrasify [v1.4.2]</h1>
+        <h1>Arrasify [v1.4.3]</h1>
         <div class="header-tools">
             <i class="bi bi-person header-icons" id="toggleUsers"></i>
             <i class="bi bi-database-fill-gear header-icons hidden" id="toggleData"></i>
@@ -578,6 +578,40 @@
                 <div id="bookChangelogContent" class="hidden">
                     <h1>Getting Started - Changelog</h1>
                     <p>Note: all changelogs are made in the AWST timezone.</p>
+                    <h2>30th November 2026 - Minor Update - v1.4.3</h2>
+                    <h3>New features</h3>
+                    <ul>
+                        <!-- <li>Added blacklists.</li> -->
+                        <li>Added 4 new emotes.</li>
+                        <li>Added <code>@guests</code> ping, available to users+.</li>
+                        <li>Added a new <code>/sql</code> command, available to developers.</li>
+                        <li>Added a new <code>/server ban</code> subcommand, available to developers.</li>
+                        <ul>
+                            <li>It doesn't fully work yet.</li>
+                        </ul>
+                        <li>Added a new <code>/beta</code> command, available to users+.</li>
+                    </ul>
+                    <h3>Bug fixes</h3>
+                    <ul>
+                        <li>
+                            Fixed creators of accounts being able to edit and view their tokens even when they are of
+                            higher authentication levels.
+                        </li>
+                        <li>
+                            Fixed the disconnection of some accounts creating "ghosts", preventing users from logging
+                            in.
+                        </li>
+                        <ul>
+                            <li>
+                                I don't know if the fix worked so let me know if it didn't, or at least if the frequency
+                                reduced.
+                            </li>
+                        </ul>
+                    </ul>
+                    <p>
+                        Additional systems have been implemented but do not fully work and may introduce
+                        vulnerabilities. If any new systems seem to be compromised feel free to contact me.
+                    </p>
                     <h2>25th November 2026 - Minor Update - v1.4.2</h2>
                     <h3>New features</h3>
                     <ul>
@@ -1307,6 +1341,9 @@
                     <h5>With [param1] - "message" and [param2] - neo</h5>
                     <h5>With [param1] - instance id and [param2] - "name" and [param3] - neo</h5>
                     <h5>With [param1] - instance id and [param2] - "message" and [param3] - neo</h5>
+                    <h4>/sql [param1] [param2]</h4>
+                    <p>Evaluates SQL from the server.</p>
+                    <h5>With [param1] - PIN and [param2] - SQL</h5>
                     <!-- <p>There are no current exclusive developer commands.</p> -->
                 </div>
                 <div id="bookCreditsContent" class="hidden">
@@ -1349,11 +1386,15 @@
                         <li>Orbit / 101</li>
                         <li>Baby Catbee</li>
                         <li>Gigillion</li>
+                        <li>Trapper Closer</li>
+                        <li>Baby Catbee</li>
+                        <li>Mexza</li>
                     </ul>
                     <h3>Special Thanks</h3>
                     <ul>
                         <li>Testing</li>
                         <li>Flowey</li>
+                        <li>Ethuluofcye</li>
                         <li><a href="https://www.youtube.com/@MASSIVEBIRD">BIRD (Mushroom)</a></li>
                         <li>A Person</li>
                         <li>Dragon King Gaming (DKG)</li>
@@ -1361,6 +1402,7 @@
                         <li><a href="https://www.youtube.com/channel/UClSjjHu1p16hGxcbfz51haA">Double Squared (d2)</a>
                         </li>
                         <li><a href="https://www.pixilart.com/bongis">Bongis</a></li>
+                        <li>Trapper Closer</li>
                     </ul>
                     <p>
                         Accounts in the credits will receive a free "Contributor" role if asked about to the developer.
