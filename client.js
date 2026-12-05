@@ -40,7 +40,12 @@ let settings = {
     aqua_theme: false,
     // Experimental toggles
     allow_mixer: true,
-    seasonal_theme: false
+    seasonal_theme: true
+};
+
+const tickers = { // For the eUpdate event
+    snowX: 0,
+    snowY: 0,
 };
 
 if (localStorage.getItem("settings")) settings = { ...JSON.parse(localStorage.getItem("settings")) };
@@ -331,6 +336,7 @@ const elements = {
     loading: document.querySelector("#loading"),
     // Main
     main: document.querySelector("main"), // Everything important
+    canvas: document.querySelector("canvas"), // For effects and such
     // User-list
     users: document.querySelector("#users"), // A list of online users and friends (it's unlikely you have any though)
     // Chat-related stuff
@@ -460,6 +466,8 @@ const elements = {
     toasts: document.querySelector("#toasts"),
 };
 
+const ctx = elements.canvas.getContext("2d");
+
 // Load settings
 if (settings.allow_pings) elements.togglePings.className = "bi bi-bell header-icons";
 else elements.togglePings.className = "bi bi-bell-slash header-icons";
@@ -467,22 +475,26 @@ if (settings.show_ui) elements.sheet.href = "overhaul.css";
 else elements.sheet.href = "style.css";
 if (settings.dark_theme) {
     elements.toggleDark.className = "bi bi-moon-stars-fill header-icons";
-    if (!settings.seasonal_theme) {
-        document.body.classList.remove("theme-light");
-        document.body.classList.add("theme-dark");
-    } else {
-        document.body.classList.remove("theme-seasonal-light");
-        document.body.classList.add("theme-seasonal-dark");
-    }
+    // if (!settings.seasonal_theme) {
+    //     document.body.classList.remove("theme-light");
+    //     document.body.classList.add("theme-dark");
+    // } else {
+    //     document.body.classList.remove("theme-seasonal-light");
+    //     document.body.classList.add("theme-seasonal-dark");
+    // }
+    document.body.classList.remove("theme-light");
+    document.body.classList.add("theme-dark");
 } else {
     elements.toggleDark.className = "bi bi-sun-fill header-icons";
-    if (!settings.seasonal_theme) {
-        document.body.classList.remove("theme-dark");
-        document.body.classList.add("theme-light");
-    } else {
-        document.body.classList.remove("theme-seasonal-dark");
-        document.body.classList.add("theme-seasonal-light");
-    }
+    // if (!settings.seasonal_theme) {
+    //     document.body.classList.remove("theme-dark");
+    //     document.body.classList.add("theme-light");
+    // } else {
+    //     document.body.classList.remove("theme-seasonal-dark");
+    //     document.body.classList.add("theme-seasonal-light");
+    // }
+    document.body.classList.remove("theme-dark");
+    document.body.classList.add("theme-light");
 };
 if (settings.show_users) {
     elements.optionsViewUser.className = "bi bi-toggle-on";
@@ -662,6 +674,9 @@ const messageCreateUserBio = (user, pfp, roles, bio) => {
                         displayRole.innerHTML = `<p class="message-${basis.id}"><span class="profile-role-blank" style="background-color: ${basis.icon.color};"></span>${basis.name}</p>`;
                         break;
                     };
+                    case "christmas_2026":
+                        displayRole.innerHTML = `<p class="message-christmas"><span class="profile-role-blank" style="background-color: ${basis.icon.color};"></span>${basis.name}</p>`;
+                        break;
                     case "mysterious":
                     case "expie": {
                         displayRole.innerHTML = `<img class="profile-role-icon" src="${homeServer}/${basis.icon.src}"><p class="message-${basis.id}">${basis.name}</p>`;
@@ -2137,6 +2152,67 @@ const eUpdate = () => {
     } else {
         if (!elements.toggleUsers.classList.contains("hidden")) elements.toggleUsers.classList.add("hidden");
     }
+    elements.canvas.width = elements.canvas.clientWidth;
+    elements.canvas.height = elements.canvas.clientHeight;
+    ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+    if (settings.seasonal_theme) {
+        // Snow
+        const snowXSpace = 50// * (elements.canvas.width / elements.canvas.height);
+        const snowYSpace = 50// * (elements.canvas.width / elements.canvas.height);
+        const snowSize = 2 * (elements.canvas.width / elements.canvas.height);
+        const wiggle = 5 * (elements.canvas.width / elements.canvas.height);
+        tickers.snowX++;
+        tickers.snowY++;
+        const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+        if (tickers.snowX > snowXSpace * 8) tickers.snowX = 0;
+        if (tickers.snowY > snowYSpace * 2) tickers.snowY = 0;
+        for (let y = -2; y < elements.canvas.height / snowYSpace; y++) {
+            for (let x = y % 2 == 0 ? 0 : 0.5; x < elements.canvas.width / snowXSpace; x++) {
+                ctx.fillStyle = "#fff";
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.arc(x * snowXSpace + (Math.cos((tickers.snowX * (y % 2 == 0 ? 2 : 1)) / 16) * (y % 2 == 0 ? -wiggle : wiggle)), y * snowYSpace + (tickers.snowY), snowSize, 0, Math.PI * 2, false);
+                ctx.fill();
+            };
+        };
+        ctx.fillStyle = "#fff";
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(0, elements.canvas.height - 25, elements.canvas.width, elements.canvas.height);
+        ctx.globalAlpha = 0.5;
+        ctx.fillRect(0, elements.canvas.height - 25 * 0.75, elements.canvas.width, elements.canvas.height);
+        ctx.globalAlpha = 0.75;
+        ctx.fillRect(0, elements.canvas.height - 25 * 0.5, elements.canvas.width, elements.canvas.height);
+        ctx.globalAlpha = 1;
+        ctx.fillRect(0, elements.canvas.height - 25 * 0.25, elements.canvas.width, elements.canvas.height);
+        // Present
+        if (!elements.auth.classList.contains("hidden")) {
+            const presentSize = 30 * (elements.canvas.width / elements.canvas.height);
+            ctx.save();
+            ctx.translate(elements.canvas.width * (7 / 8) + presentSize / 2, elements.canvas.height);
+            ctx.fillStyle = "#ffff00";
+            ctx.strokeStyle = "#888800";
+            ctx.lineWidth = presentSize / 10;
+            ctx.beginPath();
+            ctx.rect(-presentSize / 2, -presentSize, presentSize, presentSize);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.rect(-presentSize / 2 - (presentSize / 10), -presentSize / 1.5, presentSize + (presentSize / (10 / 2)), -presentSize + (presentSize / 1.5));
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.rect(-presentSize / 2, -presentSize, presentSize, presentSize);
+            ctx.clip();
+            ctx.beginPath();
+            ctx.lineWidth = presentSize / 20;
+            ctx.fillStyle = "#ff0000";
+            ctx.strokeStyle = "#880000";
+            ctx.rect(-presentSize / 10, -presentSize, presentSize / 5, presentSize);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        };
+    };
     requestAnimationFrame(eUpdate);
 };
 

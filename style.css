@@ -340,6 +340,15 @@
     color: white !important;
 }
 
+.message-christmas {
+    background-image: linear-gradient(90deg, white, red, white);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    width: fit-content;
+}
+
 .message-bland {
     color: var(--text-color) !important;
 }
@@ -522,6 +531,14 @@ a:visited {
 
 a:visited:hover {
     color: var(--hyperlink-clicked-hover);
+}
+
+canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2003;
 }
 
 #auth {
